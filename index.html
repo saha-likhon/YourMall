@@ -1,0 +1,152 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YourMall — Discover malls. Explore stores. Shop everything.</title>
+<meta name="description" content="YourMall: discover Dhaka shopping malls, explore stores inside them, and shop their products.">
+<style>
+:root{--o:#FE8702;--o2:#FE5002;--ink:#191919;--mut:#6b7280;--line:#e7e7e7;--bg:#fff;--soft:#fff7ef}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.logo{font-weight:900;font-size:24px}.logo b{color:var(--o2)}.logo span{background:linear-gradient(135deg,var(--o),var(--o2));color:#fff;border-radius:9px;padding:2px 8px;margin-right:6px}
+.search{flex:1;min-width:180px}.search input{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:999px;background:#fafafa}
+nav{display:flex;gap:14px;font-size:14px;font-weight:600}.iconbtn{position:relative;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px}
+.badge{position:absolute;top:-7px;right:-7px;background:var(--o2);color:#fff;border-radius:999px;font-size:11px;padding:2px 6px}
+main{max-width:1200px;margin:auto;padding:16px}
+.hero{border-radius:24px;padding:34px 24px;color:#fff;background:linear-gradient(120deg,var(--o),var(--o2));margin-bottom:26px}
+.hero h1{font-size:44px;margin:0}.hero p{font-size:18px;opacity:.95}
+h2{margin:26px 0 12px}.rowhead{display:flex;justify-content:space-between;align-items:center}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 36px)/4);gap:12px;overflow-x:auto;padding-bottom:8px}
+@media(min-width:900px){.rail{grid-auto-columns:calc((100% - 84px)/8)}}
+.card{border:1px solid var(--line);border-radius:16px;padding:12px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.card img,.thumb{width:100%;aspect-ratio:1.25;object-fit:cover;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:34px}
+.small{color:var(--mut);font-size:13px}.price{font-weight:800}.old{text-decoration:line-through;color:var(--mut);font-weight:400;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}@media(min-width:900px){.grid{grid-template-columns:repeat(4,1fr)}}
+.catgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center}
+.btn{background:linear-gradient(135deg,var(--o),var(--o2));color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:700}
+.btn2{background:#fff;border:1px solid var(--o);color:var(--o2);border-radius:999px;padding:9px 15px;font-weight:700}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;margin:5px 0 12px}
+label{font-size:13px;font-weight:700}.form{max-width:640px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#191919;color:#fff;padding:11px 18px;border-radius:999px;z-index:50}
+footer{border-top:1px solid var(--line);padding:24px;text-align:center;color:var(--mut);margin-top:40px}
+.pill{display:inline-block;background:var(--soft);color:var(--o2);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+</style></head><body>
+<header>
+<a class="logo" href="#/"><span>M</span>Your<b>Mall</b></a>
+<div class="search"><input id="q" placeholder="Search malls, stores, brands & products"></div>
+<nav><a href="#/malls">Malls</a><a href="#/stores">Stores</a><a href="#/products">Products</a><a href="#/orders">Orders</a><a href="#/admin">Admin</a></nav>
+<button class="iconbtn" onclick="location.hash='#/notifications'">🔔</button>
+<button class="iconbtn" onclick="location.hash='#/cart'">🛒 Cart<span class="badge" id="cartBadge">0</span></button>
+</header>
+<main id="app"></main>
+<footer>YourMall — Dhaka, Bangladesh · Demo marketplace data · Cash on Delivery</footer>
+<div id="toast"></div>
+<script>
+const BRANDS=["Aarong","Yellow","Cats Eye","Ecstasy","Levi's","Vero Moda","Bata","Apex","L'Oréal","The Body Shop","Wearhaus","Sailor","Richman","Kay Kraft","Rangsutra","MOON","Forever 21","Le Reve","Bibiana","NOIR","Infinity","Meril","Kohinoor","Sandalina","Juieasy","O2"];
+const CATS=[["Men's Fashion","👔"],["Women's Fashion","👗"],["Clothing","👕"],["Footwear","👟"],["Electronics","🎧"],["Accessories","🕶️"],["Beauty","💄"],["Home & Lifestyle","🏠"]];
+const MALLS=[
+{id:"jamuna",name:"Jamuna Future Park",type:"Mall",area:"Bashundhara R/A, Dhaka",address:"Ka-244, Progati Sarani, Kuril, Dhaka 1229",img:"https://images.unsplash.com/photo-1519567241046-7f570eee3ce6?w=800",desc:"One of Dhaka's largest shopping malls."},
+{id:"bashundhara",name:"Bashundhara City Shopping Complex",type:"Mall",area:"Panthapath, Dhaka",address:"3 No. Tejturi Bazar, West Panthapath, Dhaka 1215",img:"https://images.unsplash.com/photo-1567958451986-2de427a4a0be?w=800",desc:"Iconic multi-level shopping complex in Panthapath."},
+{id:"police",name:"Police Plaza Concord",type:"Mall",area:"Gulshan, Dhaka",address:"Gulshan Avenue, Gulshan-1, Dhaka 1212",img:"https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800",desc:"Premium shopping destination in Gulshan."},
+{id:"shimanto",name:"Shimanto Square",type:"Mall",area:"Dhanmondi, Dhaka",address:"Road 2, Dhanmondi, Dhaka 1205",img:"https://images.unsplash.com/photo-1481437156560-3205f6a55735?w=800",desc:"Popular Dhanmondi shopping square."},
+{id:"newmarket",name:"New Market",type:"Complex",area:"New Market, Dhaka",address:"New Market, Dhaka 1205",img:"https://images.unsplash.com/photo-1533900298318-6b8da08a523e?w=800",desc:"Historic Dhaka shopping complex."},
+{id:"chandni",name:"Chandni Chowk Market",type:"Complex",area:"New Market, Dhaka",address:"Chandni Chowk, Dhaka 1205",img:"https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=800",desc:"Famous for clothing and accessories."},
+{id:"gausia",name:"Gausia Market",type:"Complex",area:"New Market, Dhaka",address:"Gausia Market, Dhaka 1205",img:"https://images.unsplash.com/photo-1607083206968-13611e3d76db?w=800",desc:"Busy market beside New Market."},
+{id:"mouchak",name:"Mouchak Market",type:"Complex",area:"Malibagh, Dhaka",address:"Mouchak, Malibagh, Dhaka 1217",img:"https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?w=800",desc:"Well-known Malibagh shopping market."}];
+const ITEMS={"Men's Fashion":["Panjabi","Formal Shirt","Polo Shirt"],"Women's Fashion":["Saree","Kurti","Three Piece"],"Clothing":["Graphic T-Shirt","Denim Jeans","Hoodie"],"Footwear":["Running Shoes","Leather Sandal","Sneakers"],"Electronics":["Wireless Earbuds","Smart Watch","Bluetooth Speaker"],"Accessories":["Sunglasses","Leather Wallet","Backpack"],"Beauty":["Face Wash","Lipstick","Body Lotion"],"Home & Lifestyle":["Ceramic Mug","Table Lamp","Cotton Bedsheet"]};
+function seed(){let stores=[],products=[],pid=1;
+MALLS.forEach((m,mi)=>{BRANDS.slice(mi*3,mi*3+11).concat(BRANDS.slice(0,Math.max(0,mi*3+11-26))).forEach((b,bi)=>{let sid=m.id+"-"+bi;stores.push({id:sid,mall:m.id,brand:b,name:b,cat:CATS[(mi+bi)%8][0],floor:"Level "+(1+bi%5),zone:"Zone "+"ABCD"[bi%4],shop:"Shop "+(101+bi*7),active:true});
+for(let k=0;k<3;k++){let cat=CATS[(mi+bi+k)%8][0],name=ITEMS[cat][k%3],price=450+((pid*137)%4200);products.push({id:"p"+pid,store:sid,mall:m.id,brand:b,cat,name:b+" "+name,price,old:Math.round(price*1.35),rating:(4+(pid%10)/10).toFixed(1),stock:pid%17?20:0,icon:CATS[(mi+bi+k)%8][1],desc:"Demo product from "+b+" at "+m.name+".",active:true});pid++}})});
+return{malls:MALLS,stores,products,brands:BRANDS,cats:CATS.map(c=>c[0]),banner:{title:"YourMall",sub:"Discover malls. Explore stores. Shop everything."},orders:[],reviews:[],notifications:[]}}
+let DB;try{DB=JSON.parse(localStorage.getItem("yourmall-db"))||seed()}catch(e){DB=seed()}
+let cart=JSON.parse(localStorage.getItem("yourmall-cart")||"[]");
+const save=()=>{localStorage.setItem("yourmall-db",JSON.stringify(DB));localStorage.setItem("yourmall-cart",JSON.stringify(cart));badge()};
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const money=n=>"৳"+Number(n).toLocaleString("en-IN");
+const mall=id=>DB.malls.find(m=>m.id==id),store=id=>DB.stores.find(s=>s.id==id),prod=id=>DB.products.find(p=>p.id==id);
+function badge(){$("#cartBadge").textContent=cart.reduce((a,c)=>a+c.qty,0)}
+function toast(t){$("#toast").innerHTML='<div class="toast">'+esc(t)+'</div>';setTimeout(()=>$("#toast").innerHTML="",2200)}
+function mallCard(m){let n=DB.stores.filter(s=>s.mall==m.id).length;return `<a class="card" href="#/mall/${m.id}"><img src="${m.img}" onerror="this.outerHTML='<div class=thumb>🏬</div>'"><b>${esc(m.name)}</b><div class="small">${esc(m.area)}<br>${n} stores</div></a>`}
+function productCard(p){return `<div class="card"><a href="#/product/${p.id}"><div class="thumb">${p.icon||"🛍️"}</div><b>${esc(p.name)}</b></a><div class="small">${esc(p.brand)} · ${esc(mall(p.mall)?.name||"")} · ⭐ ${p.rating} (demo)</div><div class="price">${money(p.price)} <span class="old">${money(p.old)}</span></div><button class="btn" ${p.stock?"":"disabled"} onclick="addCart('${p.id}')">${p.stock?"Add to Cart":"Out of Stock"}</button></div>`}
+function home(){let ms=DB.malls.filter(m=>m.type=="Mall"),cs=DB.malls.filter(m=>m.type=="Complex");
+$("#app").innerHTML=`<section class="hero"><h1>${esc(DB.banner.title)}</h1><p>${esc(DB.banner.sub)}</p><p>Dhaka's malls, their stores, and everything inside — in one place.</p></section>
+<div class="rowhead"><h2>Top Shopping Malls in Dhaka</h2><a href="#/malls">See All →</a></div><div class="rail">${ms.map(mallCard).join("")}</div>
+<div class="rowhead"><h2>Top Shopping Complexes in Dhaka</h2><a href="#/malls">See All →</a></div><div class="rail">${cs.map(mallCard).join("")}</div>
+<div class="rowhead"><h2>Top Brands</h2><a href="#/stores">See All →</a></div><div class="rail">${DB.brands.map(b=>`<a class="card" href="#/products?brand=${encodeURIComponent(b)}"><div class="thumb">🏷️</div><b>${esc(b)}</b></a>`).join("")}</div>
+<h2>Popular Products</h2><div class="grid">${DB.products.filter(p=>p.active).slice(0,8).map(productCard).join("")}</div>`}
+function mallsPage(){$("#app").innerHTML=`<h2>Shopping Malls & Complexes in Dhaka</h2><div class="grid">${DB.malls.map(mallCard).join("")}</div>`}
+function mallPage(id){let m=mall(id);if(!m)return home();let ss=DB.stores.filter(s=>s.mall==id&&s.active);
+$("#app").innerHTML=`<a href="#/malls">← Back</a><section class="hero"><h1>${esc(m.name)}</h1><p>${esc(m.desc)}</p></section>
+<p><b>Location:</b> ${esc(m.address)} · <a target="_blank" href="https://www.google.com/maps/search/${encodeURIComponent(m.name+" Dhaka")}">Get Directions ↗</a></p>
+<h2>Stores inside (${ss.length})</h2><div class="grid">${ss.map(s=>`<a class="card" href="#/store/${s.id}"><div class="thumb">🏪</div><b>${esc(s.name)}</b><div class="small">${esc(s.cat)}<br>${s.floor}, ${s.zone}, ${s.shop}</div></a>`).join("")}</div>`}
+function storesPage(){$("#app").innerHTML=`<h2>Stores</h2><div class="grid">${DB.stores.filter(s=>s.active).map(s=>`<a class="card" href="#/store/${s.id}"><div class="thumb">🏪</div><b>${esc(s.name)}</b><div class="small">${esc(mall(s.mall)?.name||"")} · ${s.floor}, ${s.shop}</div></a>`).join("")}</div>`}
+function storePage(id){let s=store(id);if(!s)return home();let ps=DB.products.filter(p=>p.store==id&&p.active);
+$("#app").innerHTML=`<a href="#/mall/${s.mall}">← Back</a><h2>${esc(s.name)}</h2><p class="small">${esc(s.cat)} · ${esc(mall(s.mall)?.name||"")} · ${s.floor}, ${s.zone}, ${s.shop} · <a target="_blank" href="https://www.google.com/maps/search/${encodeURIComponent(mall(s.mall)?.name||"")} ">Get Directions ↗</a></p><div class="grid">${ps.map(productCard).join("")||"No products yet."}</div>`}
+function productsPage(params){let cat=params.get("cat")||"",brand=params.get("brand")||"";
+let ps=DB.products.filter(p=>p.active&&(!cat||p.cat==cat)&&(!brand||p.brand==brand));
+$("#app").innerHTML=`<h2>Products</h2><div class="catgrid">${CATS.map(c=>`<a class="card" href="#/products?cat=${encodeURIComponent(c[0])}"><div style="font-size:28px">${c[1]}</div><div class="small">${c[0]}</div></a>`).join("")}</div>
+<p><span class="pill">${ps.length} demo products</span> ${cat?esc(cat):""} ${brand?esc(brand):""}</p><div class="grid">${ps.slice(0,120).map(productCard).join("")}</div>`}
+function productPage(id){let p=prod(id);if(!p)return home();let s=store(p.store);
+$("#app").innerHTML=`<a href="#/store/${p.store}">← Back</a><div class="two"><div class="thumb" style="font-size:90px;min-height:300px">${p.icon}</div><div>
+<h2>${esc(p.name)}</h2><p class="small">${esc(p.brand)} · ${esc(s?.name||"")} · ${esc(mall(p.mall)?.name||"")} · ⭐ ${p.rating} (demo)</p>
+<p>${esc(p.desc)}</p><p class="price" style="font-size:24px">${money(p.price)} <span class="old">${money(p.old)}</span></p>
+<p>${p.stock?"In stock":"Out of stock"}</p><label>Quantity</label><input id="qty" type="number" value="1" min="1" style="max-width:110px">
+<div class="two"><button class="btn2" onclick="addCart('${p.id}',+document.querySelector('#qty').value)">Add to Cart</button>
+<button class="btn" onclick="addCart('${p.id}',+document.querySelector('#qty').value);location.hash='#/checkout'">Buy Now</button></div></div></div>`}
+window.addCart=(id,q=1)=>{let p=prod(id);if(!p||!p.stock)return toast("Out of stock");let c=cart.find(x=>x.id==id);c?c.qty+=q:cart.push({id,qty:q,sel:true});save();toast("Added to cart")};
+function cartPage(){let rows=cart.map((c,i)=>{let p=prod(c.id);return `<tr><td><input type="checkbox" ${c.sel?"checked":""} onchange="cart[${i}].sel=this.checked;save();cartPage()"></td><td>${p.icon} <b>${esc(p.name)}</b><div class="small">${esc(store(p.store)?.name||"")} · ${esc(mall(p.mall)?.name||"")}</div></td><td>${money(p.price)}</td><td><button onclick="chg(${i},-1)">−</button> ${c.qty} <button onclick="chg(${i},1)">+</button></td><td>${money(p.price*c.qty)}</td><td><button onclick="cart.splice(${i},1);save();cartPage()">Remove</button></td></tr>`}).join("");
+let sel=cart.filter(c=>c.sel),total=sel.reduce((a,c)=>a+prod(c.id).price*c.qty,0);
+$("#app").innerHTML=`<h2>Shopping Cart</h2>${cart.length?`<table><tr><th></th><th>Product</th><th>Price</th><th>Qty</th><th>Total</th><th></th></tr>${rows}</table><p><b>Selected: ${sel.reduce((a,c)=>a+c.qty,0)} items · Subtotal ${money(total)}</b></p><button class="btn" onclick="location.hash='#/checkout'">Checkout</button>`:"Your cart is empty."}`}
+window.chg=(i,d)=>{cart[i].qty=Math.max(1,cart[i].qty+d);save();cartPage()};
+function checkoutPage(){let sel=cart.filter(c=>c.sel);if(!sel.length)return $("#app").innerHTML="<h2>Checkout</h2>Select items in cart first.";
+let sub=sel.reduce((a,c)=>a+prod(c.id).price*c.qty,0);
+$("#app").innerHTML=`<h2>Checkout</h2><form class="form" onsubmit="placeOrder(event)">
+<label>Full name</label><input required id="cname"><label>Email</label><input required type="email" id="cemail"><label>Phone</label><input required id="cphone">
+<p><b>Division:</b> Dhaka · <b>District:</b> Dhaka</p>
+<label>Area / locality</label><input required id="carea"><label>Road number</label><input required id="croad"><label>House / building</label><input required id="chouse"><label>Apartment / floor (optional)</label><input id="capt"><label>Detailed address / instructions</label><textarea id="cdetail"></textarea>
+<label>Delivery option</label><select id="cdel" onchange="document.querySelector('#charge').textContent=this.value=='Mall Pickup'?'৳0':this.value=='Express Delivery'?'৳150':'৳80'"><option>Normal Delivery</option><option>Express Delivery</option><option>Mall Pickup</option></select>
+<p>Delivery charge: <b id="charge">৳80</b></p>
+<p><b>Payment:</b> Cash on Delivery · <span class="small">bKash / Card — coming soon</span></p>
+<h3>Order summary</h3>${sel.map(c=>{let p=prod(c.id);return `<p>${p.icon} ${esc(p.name)} × ${c.qty} — ${money(p.price*c.qty)}<br><span class="small">${esc(store(p.store)?.name||"")} · ${esc(mall(p.mall)?.name||"")}</span></p>`}).join("")}
+<p><b>Subtotal ${money(sub)}</b></p><button class="btn">Place Order</button></form>`}
+window.placeOrder=e=>{e.preventDefault();let sel=cart.filter(c=>c.sel),del=$("#cdel").value,charge=del=="Mall Pickup"?0:del=="Express Delivery"?150:80;
+let items=sel.map(c=>{let p=prod(c.id);return{id:p.id,name:p.name,brand:p.brand,store:store(p.store)?.name,mall:mall(p.mall)?.name,price:p.price,qty:c.qty}});
+let sub=items.reduce((a,i)=>a+i.price*i.qty,0),id="YM"+Date.now().toString(36).toUpperCase();
+DB.orders.unshift({id,name:$("#cname").value,email:$("#cemail").value,phone:$("#cphone").value,address:[$("#carea").value,$("#croad").value,$("#chouse").value,$("#capt").value,$("#cdetail").value].filter(Boolean).join(", ")+", Dhaka",delivery:del,payment:"Cash on Delivery",status:"New Order",items,sub,charge,total:sub+charge,date:new Date().toLocaleString()});
+DB.notifications.unshift({text:"Order "+id+" placed",date:new Date().toLocaleString()});
+cart=cart.filter(c=>!c.sel);save();location.hash="#/order/"+id};
+function ordersPage(){$("#app").innerHTML=`<h2>My Orders</h2>${DB.orders.map(o=>`<p class="card"><a href="#/order/${o.id}"><b>${o.id}</b></a> · ${o.status} · ${money(o.total)}<br><span class="small">${o.date}</span></p>`).join("")||"No orders yet."}`}
+function orderPage(id){let o=DB.orders.find(x=>x.id==id);if(!o)return ordersPage();
+$("#app").innerHTML=`<h2>Order Confirmed! 🎉</h2><p><b>Order ID:</b> ${o.id}<br><b>Status:</b> <span class="pill">${o.status}</span><br>${o.name} · ${o.phone}<br>${esc(o.address)}<br>${o.delivery} · ${o.payment}</p>
+${o.items.map(i=>`<p>${esc(i.name)} × ${i.qty} — ${money(i.price*i.qty)}<br><span class="small">${esc(i.store)} · ${esc(i.mall)}</span></p>`).join("")}
+<p>Subtotal ${money(o.sub)} · Delivery ${money(o.charge)} · <b>Total ${money(o.total)}</b></p>
+${o.status!="Completed"?`<button class="btn" onclick="received('${o.id}')">Confirm Parcel Received</button>`:`<h3>How was your shopping experience?</h3><form class="form" onsubmit="review(event,'${o.id}')"><label>Star rating</label><select id="stars"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select><label>Review (optional)</label><textarea id="rev"></textarea><button class="btn">Submit Review</button></form>`}`}
+window.received=id=>{let o=DB.orders.find(x=>x.id==id);o.status="Completed";DB.notifications.unshift({text:"Order "+id+" completed",date:new Date().toLocaleString()});save();orderPage(id)};
+window.review=(e,id)=>{e.preventDefault();DB.reviews.unshift({order:id,stars:$("#stars").value,text:$("#rev").value});save();toast("Thank you for your review!");location.hash="#/"};
+function notifPage(){$("#app").innerHTML=`<h2>Notifications</h2>${DB.notifications.map(n=>`<p class="card">${esc(n.text)}<br><span class="small">${n.date}</span></p>`).join("")||"No notifications."}`}
+function adminPage(){if(sessionStorage.getItem("ym-admin")!="1"){$("#app").innerHTML=`<h2>Admin Panel</h2><form class="form" onsubmit="event.preventDefault();if(document.querySelector('#apw').value=='yourmall'){sessionStorage.setItem('ym-admin','1');adminPage()}else toast('Wrong password')"><label>Admin password (demo: yourmall)</label><input type="password" id="apw"><button class="btn">Login</button></form>`;return}
+let sales=DB.orders.reduce((a,o)=>a+o.total,0);
+$("#app").innerHTML=`<h2>Admin Dashboard</h2><div class="grid">
+${[["Orders",DB.orders.length],["Total Sales",money(sales)],["Malls",DB.malls.length],["Stores",DB.stores.length],["Products",DB.products.length],["Reviews",DB.reviews.length]].map(x=>`<div class="card"><div class="small">${x[0]}</div><b style="font-size:24px">${x[1]}</b></div>`).join("")}</div>
+<h2>Banner Management</h2><form class="form" onsubmit="event.preventDefault();DB.banner={title:bt.value,sub:bs.value};save();toast('Banner saved')"><label>Homepage headline</label><input id="bt" value="${esc(DB.banner.title)}"><label>Subtitle</label><input id="bs" value="${esc(DB.banner.sub)}"><button class="btn">Save Banner</button></form>
+<h2>Add Mall</h2><form class="form" onsubmit="addMall(event)"><label>Name</label><input id="mn" required><label>Area</label><input id="ma" required><label>Address</label><input id="mad"><button class="btn">Add Mall</button></form>
+<h2>Manage Malls</h2><table>${DB.malls.map((m,i)=>`<tr><td>${esc(m.name)}</td><td>${m.type}</td><td><button onclick="DB.malls.splice(${i},1);save();adminPage()">Delete</button></td></tr>`).join("")}</table>
+<h2>Add Product</h2><form class="form" onsubmit="addProduct(event)"><label>Name</label><input id="pn" required><label>Store</label><select id="ps">${DB.stores.map(s=>`<option value="${s.id}">${esc(s.name)} — ${esc(mall(s.mall)?.name||"")}</option>`).join("")}</select><label>Price (BDT)</label><input id="pp" type="number" required><button class="btn">Add Product</button></form>
+<h2>Manage Products (${DB.products.length})</h2><table>${DB.products.slice(0,30).map((p,i)=>`<tr><td>${esc(p.name)}</td><td>${money(p.price)}</td><td><button onclick="DB.products[${i}].active=!DB.products[${i}].active;save();adminPage()">${p.active?"Deactivate":"Activate"}</button> <button onclick="DB.products.splice(${i},1);save();adminPage()">Delete</button></td></tr>`).join("")}</table>
+<h2>Orders</h2><table><tr><th>ID</th><th>Customer</th><th>Items (store · mall)</th><th>Total</th><th>Status</th></tr>
+${DB.orders.map((o,i)=>`<tr><td>${o.id}</td><td>${esc(o.name)}<br>${esc(o.phone)}</td><td>${o.items.map(x=>esc(x.name)+" ("+esc(x.store)+" · "+esc(x.mall)+")").join("<br>")}</td><td>${money(o.total)}</td><td><select onchange="DB.orders[${i}].status=this.value;save()">${["New Order","Order Confirmed","Preparing Order","Ready for Pickup","Dispatched","Delivered","Completed","Cancelled"].map(s=>`<option ${s==o.status?"selected":""}>${s}</option>`).join("")}</select></td></tr>`).join("")}</table>
+<h2>Bulk Import</h2><form class="form" onsubmit="bulk(event)"><label>Mall names (one per line)</label><textarea id="bulkMalls"></textarea><button class="btn">Import Malls</button></form>
+<p><button class="btn2" onclick="localStorage.removeItem('yourmall-db');location.reload()">Reset Demo Data</button></p>`}
+window.addMall=e=>{e.preventDefault();DB.malls.push({id:"m"+Date.now(),name:$("#mn").value,type:"Mall",area:$("#ma").value,address:$("#mad").value||$("#ma").value,img:"",desc:""});save();adminPage()};
+window.addProduct=e=>{e.preventDefault();let s=store($("#ps").value);DB.products.unshift({id:"p"+Date.now(),store:s.id,mall:s.mall,brand:s.brand,cat:s.cat,name:$("#pn").value,price:+$("#pp").value,old:+$("#pp").value,rating:"5.0",stock:10,icon:"🛍️",desc:"",active:true});save();adminPage()};
+window.bulk=e=>{e.preventDefault();$("#bulkMalls").value.split("\n").map(x=>x.trim()).filter(Boolean).forEach(n=>DB.malls.push({id:"m"+Date.now()+Math.random(),name:n,type:"Mall",area:"Dhaka",address:"Dhaka",img:"",desc:""}));save();adminPage()};
+function searchPage(q){q=q.toLowerCase();let ms=DB.malls.filter(m=>m.name.toLowerCase().includes(q)),ss=DB.stores.filter(s=>s.name.toLowerCase().includes(q)),ps=DB.products.filter(p=>p.name.toLowerCase().includes(q)||p.brand.toLowerCase().includes(q));
+$("#app").innerHTML=`<h2>Search: ${esc(q)}</h2><h3>Malls</h3><div class="grid">${ms.map(mallCard).join("")||"None"}</div><h3>Stores</h3><div class="grid">${ss.slice(0,12).map(s=>`<a class="card" href="#/store/${s.id}"><b>${esc(s.name)}</b><div class="small">${esc(mall(s.mall)?.name||"")}</div></a>`).join("")||"None"}</div><h3>Products</h3><div class="grid">${ps.slice(0,24).map(productCard).join("")||"None"}</div>`}
+$("#q").addEventListener("keydown",e=>{if(e.key=="Enter")location.hash="#/search/"+encodeURIComponent(e.target.value)});
+function route(){let h=location.hash.slice(2)||"",[path,qs]=h.split("?"),parts=path.split("/"),params=new URLSearchParams(qs||"");
+window.scrollTo(0,0);badge();
+if(!path)home();else if(path=="malls")mallsPage();else if(parts[0]=="mall")mallPage(parts[1]);else if(path=="stores")storesPage();
+else if(parts[0]=="store")storePage(parts[1]);else if(path=="products")productsPage(params);else if(parts[0]=="product")productPage(parts[1]);
+else if(path=="cart")cartPage();else if(path=="checkout")checkoutPage();else if(path=="orders")ordersPage();else if(parts[0]=="order")orderPage(parts[1]);
+else if(path=="notifications")notifPage();else if(path=="admin")adminPage();else if(parts[0]=="search")searchPage(decodeURIComponent(parts[1]||""));else home()}
+addEventListener("hashchange",route);save();route();
+</script></body></html>
